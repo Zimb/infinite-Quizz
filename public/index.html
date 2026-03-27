@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Infinite Quizz 🎡</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════
+       SCREEN 1 — HOME
+  ═══════════════════════════════════════════ -->
+  <div id="screen-home" class="screen active">
+    <div class="home-card">
+      <h1 class="logo">🧠 Infinite Quizz</h1>
+      <p class="subtitle">Quiz multijoueur propulsé par l'IA</p>
+      <input id="home-name" type="text" placeholder="Ton pseudo" maxlength="20" />
+      <div class="home-btns">
+        <button id="btn-create" class="btn btn-primary">✨ Créer une salle</button>
+        <div class="separator">ou</div>
+        <div class="join-row">
+          <input id="home-code" type="text" placeholder="Code salle" maxlength="5" />
+          <button id="btn-join" class="btn btn-secondary">Rejoindre</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       SCREEN 2 — LOBBY
+  ═══════════════════════════════════════════ -->
+  <div id="screen-lobby" class="screen">
+    <div class="lobby-container">
+      <div class="room-header">
+        <h2>Salle <span id="lobby-code" class="code-badge"></span></h2>
+        <button id="btn-copy-code" class="btn btn-ghost" title="Copier le code">📋 Copier</button>
+      </div>
+      <div class="players-grid" id="players-list"></div>
+      <div id="lobby-host-actions" class="host-actions hidden">
+        <p class="hint">En tant qu'hôte, lance la roue pour choisir le thème !</p>
+        <button id="btn-spin-wheel" class="btn btn-spin">� Générer les thèmes</button>
+      </div>
+      <div id="lobby-waiting" class="waiting-msg hidden">
+        <p>⏳ En attente que l'hôte lance la roue…</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       SCREEN 3 — FORTUNE CAROUSEL (Three.js)
+  ═══════════════════════════════════════════ -->
+  <div id="screen-wheel" class="screen">
+    <div class="wheel-container">
+      <h2 class="wheel-title">� Carrousel des Thèmes</h2>
+      <div class="carousel-scene">
+        <!-- Three.js renders here -->
+        <div id="three-mount"></div>
+        <!-- Central highlight frame -->
+        <div class="carousel-frame"></div>
+        <!-- Theme label overlay (center slot) -->
+        <div id="carousel-center-label" class="carousel-center-label"></div>
+      </div>
+      <div id="wheel-result-msg" class="wheel-result-msg hidden"></div>
+      <div id="wheel-host-actions" class="host-actions hidden">
+        <button id="btn-spin-canvas" class="btn btn-spin">🎰 Tourner !</button>
+      </div>
+      <div id="wheel-start-actions" class="host-actions hidden">
+        <button id="btn-start-quiz" class="btn btn-primary">🚀 Lancer le Quiz !</button>
+      </div>
+      <div id="wheel-waiting-msg" class="waiting-msg hidden">
+        <p>⏳ L'hôte tourne la roue…</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       SCREEN 4 — LOADING
+  ═══════════════════════════════════════════ -->
+  <div id="screen-loading" class="screen">
+    <div class="loading-box">
+      <div class="spinner"></div>
+      <h2>Génération en cours…</h2>
+      <p id="loading-theme-msg">Chargement…</p>
+      <strong id="loading-theme" class="loading-theme-value"></strong>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       SCREEN 5 — QUIZ
+  ═══════════════════════════════════════════ -->
+  <div id="screen-quiz" class="screen">
+    <div class="quiz-layout">
+
+      <!-- Sidebar players -->
+      <aside class="players-sidebar" id="quiz-players-sidebar"></aside>
+
+      <!-- Main quiz area -->
+      <main class="quiz-main">
+        <div class="quiz-header">
+          <div class="quiz-progress">
+            <span id="quiz-level-badge" class="level-badge">Niveau 1</span>
+            <div class="progress-bar-wrap">
+              <div id="quiz-progress-bar" class="progress-bar"></div>
+            </div>
+            <span id="quiz-q-counter">1 / 10</span>
+          </div>
+          <div id="quiz-timer" class="timer">20</div>
+        </div>
+
+        <div class="question-card" id="question-card">
+          <p id="question-difficulty" class="difficulty-tag">⚡ Difficulté 1</p>
+          <h2 id="question-text">Chargement…</h2>
+          <div class="choices-grid" id="choices-grid"></div>
+          <div id="answer-feedback" class="answer-feedback hidden">
+            <p id="feedback-text"></p>
+            <p id="feedback-explanation" class="explanation"></p>
+          </div>
+        </div>
+
+        <div id="eliminated-overlay" class="eliminated-overlay hidden">
+          <div class="elim-box">
+            <h2>💀 Éliminé !</h2>
+            <p>Tu as atteint le <strong id="elim-level">niveau 0</strong></p>
+            <p>Attends la fin de la partie…</p>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       SCREEN 6 — RESULTS
+  ═══════════════════════════════════════════ -->
+  <div id="screen-results" class="screen">
+    <div class="results-container">
+      <h1 id="results-title">🏆 Résultats</h1>
+      <div id="winner-banner" class="winner-banner hidden"></div>
+      <div class="leaderboard" id="leaderboard"></div>
+      <p class="auto-reset-msg">Retour au lobby dans <span id="countdown">15</span>s…</p>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       TOAST NOTIFICATIONS
+  ═══════════════════════════════════════════ -->
+  <div id="toast-container"></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script type="importmap">
+    { "imports": { "three": "/three/three.module.min.js" } }
+  </script>
+  <script type="module" src="carousel3d.js"></script>
+  <script src="client.js" defer></script>
+</body>
+</html>
